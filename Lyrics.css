@@ -738,7 +738,7 @@ body {
     font-size: 0.68rem;
   }
   .character-img {
-    object-position: center -60px;
+    object-position: center -100px;
   }
 }
 
@@ -761,6 +761,9 @@ body {
   }
   .orn-line-sm {
     width: 18px;
+  }
+  .character-img {
+    object-position: center -100px;
   }
 }
 
