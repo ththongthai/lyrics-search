@@ -1,0 +1,795 @@
+/* ════════════════════════════════════════════════════════
+   LYRICS SEARCH — Gothic Luxury Dark Theme
+   JS + Lerp shadow-reveal edition
+   ════════════════════════════════════════════════════════ */
+
+/* ── Reset ────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0a0608;
+  --bg-card: #130b0e;
+  --bg-card-lit: #1a0c11;
+  --border: rgba(140, 40, 60, 0.25);
+  --border-lit: rgba(192, 49, 75, 0.45);
+  --red-blood: #8b1a2e;
+  --red-vivid: #c0314b;
+  --red-muted: #9b3a52;
+  --pink-soft: #d4607a;
+  --text: #f0e6e8;
+  --text-sub: #9a7a82;
+  --ff-h: "Playfair Display", Georgia, serif;
+  --ff-b: "Inter", system-ui, sans-serif;
+  --t: 0.25s ease;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-b);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── Hero layout ──────────────────────────────────────── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════
+   LEFT PANEL
+══════════════════════════════════════════════════════ */
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 4rem 5rem 5.5rem;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(
+    to right,
+    var(--bg) 60%,
+    rgba(10, 6, 8, 0.6) 100%
+  );
+}
+
+/* Eyebrow */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--red-vivid);
+  margin-bottom: 1.4rem;
+}
+.orn-line-sm {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--red-vivid));
+}
+.orn-line-sm:last-child {
+  background: linear-gradient(to left, transparent, var(--red-vivid));
+}
+
+/* Headline */
+.headline {
+  font-family: var(--ff-h);
+  font-size: clamp(2.6rem, 4.2vw, 4rem);
+  font-weight: 900;
+  line-height: 1.12;
+  margin-bottom: 1.2rem;
+}
+.headline .accent {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--red-vivid), var(--pink-soft));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Ornament divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1.2rem;
+}
+.div-line {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(to right, var(--red-blood), transparent);
+}
+.div-line:last-child {
+  background: linear-gradient(to left, var(--red-blood), transparent);
+}
+.div-gem {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px var(--red-vivid));
+}
+
+/* Subtext */
+.subtext {
+  font-size: 0.93rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-sub);
+  margin-bottom: 2.2rem;
+}
+
+/* Search bar */
+.search-wrap {
+  margin-bottom: 2.4rem;
+}
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(30, 10, 16, 0.9);
+  border: 1px solid var(--border-lit);
+  border-radius: 50px;
+  padding: 0.55rem 0.55rem 0.55rem 1.2rem;
+  gap: 0.6rem;
+  box-shadow:
+    0 0 0 1px rgba(192, 49, 75, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 4px 24px rgba(0, 0, 0, 0.5);
+  transition:
+    border-color var(--t),
+    box-shadow var(--t);
+}
+.search-bar:focus-within {
+  border-color: var(--red-vivid);
+  box-shadow:
+    0 0 0 3px rgba(192, 49, 75, 0.15),
+    0 4px 24px rgba(0, 0, 0, 0.5);
+}
+.ic-search {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--ff-b);
+  font-size: 0.9rem;
+  font-weight: 300;
+  caret-color: var(--red-vivid);
+}
+.search-input::placeholder {
+  color: #5a3a42;
+}
+.search-btn {
+  background: linear-gradient(135deg, #c0314b, #8b1a2e);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 0.65rem 1.6rem;
+  font-family: var(--ff-b);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    opacity var(--t),
+    transform var(--t),
+    box-shadow var(--t);
+  box-shadow: 0 4px 16px rgba(192, 49, 75, 0.4);
+}
+.search-btn:hover {
+  opacity: 0.9;
+  transform: scale(0.95);
+  box-shadow: 0 6px 20px rgba(192, 49, 75, 0.55);
+}
+
+/* Cards */
+.cards-grid {
+  display: block;
+}
+
+.result-card {
+  width: 100%;
+  min-height: 160px;
+}
+
+.result-heading {
+  color: var(--red-vivid);
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+.song-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color var(--t),
+    transform var(--t),
+    box-shadow var(--t);
+}
+.song-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(192, 49, 75, 0.04) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+.song-card:hover {
+  border-color: var(--red-vivid);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(192, 49, 75, 0.2);
+}
+.card--lit {
+  background: var(--bg-card-lit);
+  border-color: rgba(192, 49, 75, 0.4);
+  box-shadow: 0 4px 20px rgba(192, 49, 75, 0.12);
+}
+.card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 0.35rem;
+}
+.card-num {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--red-vivid);
+  letter-spacing: 0.08em;
+}
+.card-divider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cd-line {
+  display: block;
+  flex: 1;
+  height: 1px;
+  max-width: 28px;
+  background: linear-gradient(to right, var(--red-blood), transparent);
+}
+.cd-line:last-child {
+  background: linear-gradient(to left, var(--red-blood), transparent);
+}
+.card-title {
+  font-family: var(--ff-h);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  flex: 1;
+}
+.card-artist {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  margin-bottom: 0.6rem;
+}
+.play-btn {
+  align-self: flex-end;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-lit);
+  background: rgba(192, 49, 75, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--t),
+    border-color var(--t),
+    transform var(--t),
+    box-shadow var(--t);
+}
+.play-btn:hover {
+  background: rgba(192, 49, 75, 0.22);
+  border-color: var(--red-vivid);
+  transform: scale(1.12);
+  box-shadow: 0 0 12px rgba(192, 49, 75, 0.4);
+}
+
+/* ══════════════════════════════════════════════════════
+   RIGHT PANEL — hero-visual
+   All reveal animation is driven by JS+Lerp.
+   CSS only sets structural / static styles here.
+══════════════════════════════════════════════════════ */
+.hero-visual {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg);
+  cursor: crosshair; /* subtle hint this area is interactive */
+}
+
+/* ── Blood moon (static CSS, opacity driven by JS) ── */
+.moon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-42%, -52%);
+  width: min(560px, 90%);
+  height: min(560px, 90%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 45%,
+    rgba(107, 18, 40, 0.55) 0%,
+    rgba(61, 11, 23, 0.35) 45%,
+    transparent 75%
+  );
+  filter: blur(40px);
+  opacity: 0.9; /* JS lerp will write inline opacity each frame */
+  z-index: 1;
+  will-change: opacity;
+}
+
+/* ── Character image (all transform/opacity/filter driven by JS) ── */
+.character-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 1;
+
+  /* initial hidden state — JS lerp animates from here */
+  opacity: 0.55;
+  transform: translateX(-22px) translateY(0px);
+  filter: brightness(0.48) drop-shadow(-24px 0 48px rgba(140, 20, 40, 0.25));
+
+  will-change: opacity, transform, filter;
+}
+
+/* Page-load entrance (CSS, runs once, then JS takes over) */
+@keyframes shadowRevealIn {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+    filter: brightness(0.18);
+  }
+  to {
+    opacity: 0.55;
+    transform: translateX(-22px);
+    filter: brightness(0.48);
+  }
+}
+.character-img {
+  animation: shadowRevealIn 1.6s ease both;
+}
+
+/* ── Darkness curtain div — JS controls background-position ── */
+/*
+  This div is 200% wide gradient:
+    Left half  = solid dark  (covers character = hidden)
+    Right half = transparent (character visible)
+  
+  JS lerp moves background-position from 0% (closed) → 100% (open).
+  The slow lerp gives the "curtain sliding with inertia" feel.
+*/
+.darkness-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to right,
+    var(--bg) 0%,
+    rgba(6, 2, 4, 0.97) 12%,
+    rgba(6, 2, 4, 0.93) 26%,
+    rgba(6, 2, 4, 0.72) 44%,
+    rgba(6, 2, 4, 0.28) 60%,
+    rgba(6, 2, 4, 0.06) 72%,
+    transparent 80%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 0%; /* JS lerp will update this each frame */
+
+  will-change: background-position;
+}
+
+/* ── Left-edge permanent blend (always visible, above curtain) ── */
+/*
+  This ensures the seam between left content and right visual
+  is ALWAYS dark regardless of reveal state.
+*/
+.left-blend {
+  position: absolute;
+  inset: 0;
+  z-index: 4; /* above curtain and character */
+  pointer-events: none;
+  background:
+    /* left seam — permanent */
+    linear-gradient(
+      to right,
+      var(--bg) 0%,
+      rgba(10, 6, 8, 0.9) 8%,
+      rgba(10, 6, 8, 0.55) 18%,
+      rgba(10, 6, 8, 0.12) 32%,
+      transparent 48%
+    ),
+    /* top vignette */
+    linear-gradient(to bottom, rgba(10, 6, 8, 0.55) 0%, transparent 20%),
+    /* bottom vignette */
+    linear-gradient(to top, rgba(10, 6, 8, 0.65) 0%, transparent 25%);
+}
+
+/* ── Rose petals (CSS animation, decorative) ── */
+.petal {
+  position: absolute;
+  border-radius: 50% 0;
+  background: radial-gradient(
+    circle,
+    #f1eced 0%,
+    #f7f7f7 60%,
+    transparent 100%
+  );
+  opacity: 0;
+  z-index: 3;
+  animation: floatPetal linear infinite;
+}
+.petal--1 {
+  width: 8px;
+  height: 8px;
+  top: 15%;
+  left: 15%;
+  animation-duration: 7s;
+  animation-delay: 0s;
+}
+.petal--2 {
+  width: 6px;
+  height: 6px;
+  top: 30%;
+  left: 70%;
+  animation-duration: 9s;
+  animation-delay: 1.5s;
+}
+.petal--3 {
+  width: 7px;
+  height: 7px;
+  top: 60%;
+  left: 25%;
+  animation-duration: 11s;
+  animation-delay: 3s;
+}
+.petal--4 {
+  width: 5px;
+  height: 5px;
+  top: 20%;
+  left: 55%;
+  animation-duration: 8s;
+  animation-delay: 4.5s;
+}
+.petal--5 {
+  width: 7px;
+  height: 7px;
+  top: 75%;
+  left: 65%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--10 {
+  width: 7px;
+  height: 7px;
+  top: 100%;
+  left: 20%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--6 {
+  width: 7px;
+  height: 7px;
+  top: 75%;
+  left: 65%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--7 {
+  width: 10px;
+  height: 7px;
+  top: 75%;
+  left: 30%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--8 {
+  width: 4px;
+  height: 5px;
+  top: 60%;
+  left: 50%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--9 {
+  width: 7px;
+  height: 7px;
+  top: 99%;
+  left: 55%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--11 {
+  width: 4px;
+  height: 7px;
+  top: 41%;
+  left: 50%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--12 {
+  width: 4px;
+  height: 7px;
+  top: 20%;
+  left: 40%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--13 {
+  width: 10px;
+  height: 7px;
+  top: 80%;
+  left: 80%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--14 {
+  width: 10px;
+  height: 7px;
+  top: 22%;
+  left: 22%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--15 {
+  width: 5px;
+  height: 7px;
+  top: 80%;
+  left: 80%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--16 {
+  width: 5px;
+  height: 7px;
+  top: 90%;
+  left: 60%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--17 {
+  width: 7px;
+  height: 7px;
+  top: 80%;
+  left: 80%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--18 {
+  width: 7px;
+  height: 7px;
+  top: 80%;
+  left: 80%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--19 {
+  width: 7px;
+  height: 7px;
+  top: 80%;
+  left: 80%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+.petal--20 {
+  width: 15px;
+  height: 15px;
+  top: 80%;
+  left: 10%;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+
+/***********Js***********/
+
+.song-result {
+  position: relative;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(192, 49, 75, 0.25);
+}
+
+.song-result h3 {
+  color: #f0e6e8;
+  font-size: 1rem;
+}
+
+.song-result p {
+  color: #9a7a82;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.song-result button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/**Alret CSS!!!!*/
+#customAlert {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+
+  background: #c0314b;
+  color: white;
+
+  padding: 14px 24px;
+  border-radius: 12px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  opacity: 0;
+  transform: translateY(-20px);
+
+  transition: all 0.3s ease;
+
+  z-index: 9999;
+}
+
+#customAlert.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes floatPetal {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.55;
+  }
+  90% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-180px) rotate(200deg);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .hero-content {
+    padding: 4rem 3rem 4rem 4rem;
+  }
+  .headline {
+    font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero-visual {
+    grid-row: 1;
+    height: 50vh;
+    min-height: 260px;
+  }
+  .hero-content {
+    grid-row: 2;
+    padding: 2.5rem 1.5rem 3rem;
+    background: var(--bg);
+    justify-content: flex-start;
+  }
+  .headline {
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+  }
+  .moon {
+    width: 260px;
+    height: 260px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .cards-grid {
+    gap: 0.6rem;
+  }
+  .card-title {
+    font-size: 0.9rem;
+  }
+  .card-artist {
+    font-size: 0.68rem;
+  }
+  .character-img {
+    object-position: center -60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-visual {
+    height: 42vh;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .song-card:nth-child(3) {
+    display: none;
+  }
+  .search-btn {
+    padding: 0.6rem 1.1rem;
+    font-size: 0.82rem;
+  }
+  .eyebrow {
+    font-size: 0.6rem;
+  }
+  .orn-line-sm {
+    width: 18px;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--red-blood);
+  border-radius: 3px;
+}
+.song-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.song-info {
+  flex: 1;
+  min-width: 0;
+  max-width: calc(100% - 120px);
+}
+
+.song-info h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
