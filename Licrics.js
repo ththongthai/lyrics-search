@@ -2,6 +2,8 @@ const form = document.getElementById("form");
 const search = document.getElementById("search");
 const result = document.getElementById("result");
 
+const more = document.getElementById("more");
+
 const apiURL = "https://api.lyrics.ovh";
 
 form.addEventListener("submit", (e) => {
@@ -20,6 +22,8 @@ async function searchLyrics(song) {
   const res = await fetch(`${apiURL}/suggest/${song}`);
   const data = await res.json();
 
+  console.log(data);
+
   result.innerHTML = data.data
     .slice(0, 5)
     .map(
@@ -37,6 +41,10 @@ async function searchLyrics(song) {
     `,
     )
     .join("");
+  more.innerHTML = `
+${data.prev ? `<button class="page-btn" onclick="getMoreSongs('${data.prev}')">Back</button>` : ""}
+${data.next ? `<button class="page-btn" onclick="getMoreSongs('${data.next}')">Next</button>` : ""}
+`;
 }
 
 async function getLyrics(artist, title) {
@@ -66,4 +74,35 @@ function showAlert(message) {
   setTimeout(() => {
     alertBox.classList.remove("show");
   }, 3000);
+}
+async function getMoreSongs(url) {
+  const proxy = "https://corsproxy.io/?";
+
+  const res = await fetch(proxy + encodeURIComponent(url));
+  const data = await res.json();
+
+  console.log(data);
+
+  result.innerHTML = data.data
+    .slice(0, 5)
+    .map(
+      (song) => `
+      <div class="song-result">
+        <div class="song-info">
+          <h3>${song.title}</h3>
+          <p>${song.artist.name}</p>
+        </div>
+
+        <button onclick="getLyrics('${song.artist.name}', '${song.title}')">
+          View Lyrics
+        </button>
+      </div>
+    `,
+    )
+    .join("");
+
+  more.innerHTML = `
+  ${data.prev ? `<button class="page-btn" onclick="getMoreSongs('${data.prev}')">Back</button>` : ""}
+  ${data.next ? `<button class="page-btn" onclick="getMoreSongs('${data.next}')">Next</button>` : ""}
+`;
 }

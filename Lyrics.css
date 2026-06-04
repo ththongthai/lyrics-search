@@ -620,6 +620,27 @@ body {
   animation-delay: 2s;
 }
 
+.song-result button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  cursor: pointer;
+  background-color: rgba(224, 59, 86, 0.751);
+  color: #f0e6e8;
+  border: 0;
+  border-radius: 50px;
+  padding: 5px;
+}
+
+.song-result button:hover {
+  transform: scale(0.99);
+  box-shadow: 0 0 14px rgba(255, 80, 110, 0.45);
+}
+
+.song-result button:active {
+  transform: scale(2);
+}
+
 /***********Js***********/
 
 .song-result {
@@ -689,6 +710,23 @@ body {
     opacity: 0;
     transform: translateY(-180px) rotate(200deg);
   }
+}
+.more {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.page-btn {
+  background: linear-gradient(135deg, #ff4d6d, #c9184a);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* ══════════════════════════════════════════════════════
