@@ -168,8 +168,21 @@
           currentMY = 0;
         const LERP_MOUSE = 0.06; // mouse follow speed (slightly faster than reveal)
 
+        const responsiveQuery = window.matchMedia("(max-width: 768px)");
+        let autoActive = responsiveQuery.matches;
         let isInside = false;
         let lerpSpeed = LERP_OUT;
+
+        function syncInteractionMode() {
+          autoActive = responsiveQuery.matches;
+          target = autoActive || isInside ? 1 : 0;
+          lerpSpeed = target === 1 ? LERP_IN : LERP_OUT;
+
+          if (autoActive) {
+            targetMX = 0.5;
+            targetMY = 0.5;
+          }
+        }
 
         /* ── Apply values each frame ───────────────────────────
      v       = 0..1  main reveal progress
@@ -214,16 +227,19 @@
 
         /* Start — apply default hidden state immediately */
         apply(0, 0, 0);
+        syncInteractionMode();
         tick();
 
         /* ── Event listeners ───────────────────── */
         visual.addEventListener("mouseenter", () => {
+          if (autoActive) return;
           isInside = true;
           target = 1;
           lerpSpeed = LERP_IN;
         });
 
         visual.addEventListener("mousemove", (e) => {
+          if (autoActive) return;
           const rect = visual.getBoundingClientRect();
           targetMX = Math.max(
             0,
@@ -236,6 +252,7 @@
         });
 
         visual.addEventListener("mouseleave", () => {
+          if (autoActive) return;
           isInside = false;
           target = 0;
           lerpSpeed = LERP_OUT;
@@ -244,14 +261,23 @@
           targetMY = 0.5;
         });
 
+        if (responsiveQuery.addEventListener) {
+          responsiveQuery.addEventListener("change", syncInteractionMode);
+        } else {
+          responsiveQuery.addListener(syncInteractionMode);
+        }
+
         /* ── Page-load entrance animation ────────
      After 1.6s CSS animation finishes, JS takes full control.
      We wait for it to settle before starting lerp tracking.   */
         setTimeout(() => {
           img.style.animation = "none";
-          /* sync current to the CSS end-state values */
-          current = 0;
-          apply(0, 0, 0);
+          syncInteractionMode();
+          /* sync current to the active interaction mode */
+          current = target;
+          currentMX = targetMX;
+          currentMY = targetMY;
+          apply(current, currentMX, currentMY);
         }, 1700);
       })();
     </script>

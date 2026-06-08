@@ -749,6 +749,7 @@ body {
     grid-row: 1;
     height: 50vh;
     min-height: 260px;
+    cursor: default;
   }
   .hero-content {
     grid-row: 2;
